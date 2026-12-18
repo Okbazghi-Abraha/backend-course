@@ -37,10 +37,15 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "com.example.AppKt"
+    mainClass = "com.example.CalculatorKt"
 }
 
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
 }
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
+}
+
