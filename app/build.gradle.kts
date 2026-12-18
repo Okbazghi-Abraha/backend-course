@@ -37,7 +37,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "com.example.CalculatorKt"
+    mainClass = "com.example.lab3.MainKt"
 }
 
 tasks.named<Test>("test") {

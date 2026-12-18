@@ -1,4 +1,4 @@
-package com.example
+package com.example.lab2.lab2
 
 fun add(a: Double, b: Double): Double = a + b
 fun subtract(a: Double, b: Double): Double = a - b
