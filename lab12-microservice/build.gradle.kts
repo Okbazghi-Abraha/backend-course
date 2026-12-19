@@ -13,6 +13,7 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.12")
     implementation("io.ktor:ktor-server-status-pages:2.3.12")
     implementation("io.ktor:ktor-server-call-logging:2.3.12")
+    implementation("io.ktor:ktor-server-cors:2.3.12")
     implementation("io.ktor:ktor-server-metrics-micrometer:2.3.12")
     implementation("io.micrometer:micrometer-registry-prometheus:1.13.6")
     implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")

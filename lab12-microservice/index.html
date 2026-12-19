@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kotlin Microservice Task Manager</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; background: #f8fafc; color: #1e293b; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    input, select, button { padding: 10px; margin: 5px 0; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    .del { background: #ef4444; float: right; padding: 5px 10px; }
+    .task { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+    .badge { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Task Manager (Frontend + Kotlin Backend)</h1>
+  <div class="card" id="status">Checking server health...</div>
+
+  <div class="card">
+    <h3>Create New Task</h3>
+    <input id="title" placeholder="Task title (e.g., Study Kotlin)" style="width: 60%;" />
+    <select id="priority">
+      <option value="5">Priority 5 (Highest)</option>
+      <option value="3" selected>Priority 3 (Medium)</option>
+      <option value="1">Priority 1 (Low)</option>
+    </select><br/>
+    <input id="desc" placeholder="Description (optional)" style="width: 82%;" />
+    <button onclick="addTask()">Save to PostgreSQL</button>
+  </div>
+
+  <div class="card">
+    <h3>Saved Tasks in Database</h3>
+    <div id="tasks">Loading...</div>
+  </div>
+
+  <script>
+    const API = "http://localhost:8080";
+
+    async function loadAll() {
+      const health = await fetch(`${API}/health`).then(r => r.json());
+      const cache = await fetch(`${API}/metrics/cache`).then(r => r.json());
+      document.getElementById("status").innerHTML =
+        `<b>Server:</b> ${health.status} | <b>PostgreSQL:</b> ${health.database} | <b>Cache Hits:</b> ${cache.hitCount} | <b>Cache Misses:</b> ${cache.missCount}`;
+
+      const tasks = await fetch(`${API}/api/tasks`).then(r => r.json());
+      document.getElementById("tasks").innerHTML = tasks.map(t => `
+        <div class="task">
+          <button class="del" onclick="deleteTask(${t.id})">Delete</button>
+          <b>#${t.id}: ${t.title}</b> <span class="badge">Priority ${t.priority}</span>
+          <div style="color:#64748b; font-size:13px; margin-top:4px;">${t.description || "No description"}</div>
+        </div>
+      `).join("") || "No tasks yet.";
+    }
+
+    async function addTask() {
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("desc").value;
+      const priority = Number(document.getElementById("priority").value);
+      await fetch(`${API}/api/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description, priority })
+      });
+      document.getElementById("title").value = "";
+      document.getElementById("desc").value = "";
+      loadAll();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`${API}/api/tasks/${id}`, { method: "DELETE" });
+      loadAll();
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
